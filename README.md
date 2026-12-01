@@ -29,6 +29,32 @@ npx skills add Neurotech-HQ/skills --skill snippe-integration
 
 **Triggers automatically when** the user mentions Snippe, Tanzania payments, mobile money integrations, TZS currency, disbursements to Tanzanian wallets/banks, or webhook verification for their payment provider — even if they don't say "Snippe" by name.
 
+### ghala-integration
+
+Build integrations with [Ghala](https://docs.ghala.io): one API for SMS, WhatsApp, Instagram, one-time codes, a shared inbox, AI agents and a shop that sells on WhatsApp. The skill gives your agent the rules that keep an integration safe and correct, and every guide and API page it needs to write the calls.
+
+**Install:**
+
+```bash
+npx skills add Neurotech-HQ/skills --skill ghala-integration
+```
+
+**What's covered:**
+
+- **Keys and scopes**: the key read from `GHALA_KEY`, never written into code; what each scope allows
+- **Test mode**: the sandbox numbers with fixed outcomes, and what a test key cannot do
+- **Sending**: SMS, WhatsApp templates and Instagram through one endpoint, with an `Idempotency-Key` so a retry never sends twice
+- **One-time codes**: send, resend and check a code by SMS or WhatsApp
+- **Webhooks**: every message status, signed; checking the signature, retries and duplicates
+- **Contacts, groups and campaigns**, **the inbox and replies**, **the shop, orders and payments**
+- **Errors, pagination and rate limits**: branch on `code`, retry only what is `retryable`
+
+**Safe by default:** the skill starts the agent on a test key (`ghala_test_`), and tells it to ask you before anything live that sends or spends money. `scripts/smoke.mjs` sends one test SMS to the sandbox and refuses a live key.
+
+**Triggers automatically when** the user mentions Ghala, sends SMS or WhatsApp messages to customers through an API, sends or verifies one-time codes, handles Ghala webhooks, manages contacts or campaigns, answers conversations, or builds a WhatsApp shop.
+
+The skill is generated from the Ghala docs and the API's OpenAPI description, and checked by agents building real integrations against the sandbox. Report a mistake with an issue here.
+
 ## Installing skills from this repo
 
 All skills in this repository are installed via the `npx skills` CLI:
@@ -64,6 +90,10 @@ skills/
 ├── snippe-integration/       (one skill per top-level folder)
 │   ├── SKILL.md              (metadata + main instructions)
 │   └── references/           (progressive-disclosure reference docs)
+├── ghala-integration/
+│   ├── SKILL.md
+│   ├── references/           (every Ghala guide and API page)
+│   └── scripts/              (smoke.mjs: one test SMS)
 └── <future skills here>
 ```
 

@@ -10,6 +10,7 @@ For full control over the UI (custom payment forms, embedded flows), use the Pay
 - [Create a session](#create-a-session)
 - [The two URLs: checkout_url vs payment_link_url](#the-two-urls-checkout_url-vs-payment_link_url)
 - [Allowed payment methods](#allowed-payment-methods)
+- [Dynamic QR](#dynamic-qr)
 - [Custom amounts (donations, tips)](#custom-amounts-donations-tips)
 - [Session status lifecycle](#session-status-lifecycle)
 - [Endpoints](#endpoints)
@@ -102,6 +103,52 @@ Pass an array of one or more values. Omitting `allowed_methods` shows all enable
 - **Mobile-money-only** for a USSD-heavy customer base: `["mobile_money"]`
 - **Cardless checkout** for donations or small tips: `["mobile_money", "qr"]`
 - **Card-only** for international-ish buyers: `["card"]`
+
+## Dynamic QR
+
+QR is one of the hosted-checkout methods. Enable it by including `qr` in `allowed_methods`, then send the customer to `checkout_url` (or `payment_link_url`). Snippe renders the QR on the hosted page, lets the customer scan it or type the code, and polls for the result. Trust the `payment.completed` webhook for settlement, not the redirect. In this flow you do not render the QR yourself.
+
+Only reach for the checkout endpoint below if you are building your own checkout UI against the session instead of using the hosted page.
+
+### Building your own QR screen
+
+Submit the chosen method to the session's checkout endpoint:
+
+```http
+POST /checkout/{token}/pay
+Content-Type: application/json
+```
+
+```json
+{
+  "payment_method": "qr",
+  "customer_name": "John Doe",
+  "customer_email": "john@example.com"
+}
+```
+
+`customer_phone` is optional for QR (it is required for `mobile_money`). The response carries the QR:
+
+```json
+{
+  "code": 200,
+  "data": {
+    "attempt_id": "attempt_xyz789",
+    "status": "pending",
+    "qr_code": "https://snippe.me/q/<token>",
+    "payment_token": "63890400",
+    "expires_at": "2026-02-26T10:05:00Z"
+  }
+}
+```
+
+| Field           | Meaning                                                             |
+| --------------- | ------------------------------------------------------------------- |
+| `qr_code`       | Either a URL to a QR image, or the raw QR payload to render yourself |
+| `payment_token` | A code the customer can type into their bank or mobile money app    |
+| `expires_at`    | When the QR code stops being payable                                |
+
+If `qr_code` is a URL, display it as an image; otherwise render the string as a QR code (any QR library that takes raw data works). Show `payment_token` as a fallback for customers who cannot scan. Then poll `GET /checkout/{token}/status` every 2–3 seconds and treat the payment as done when `status` is `"completed"`.
 
 ## Custom amounts (donations, tips)
 
